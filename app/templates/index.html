@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Auctions{% endblock %}
+
+{% block content %}
+  <h1>Search John Pye Auctions</h1>
+  <form action="{{ url_for('search') }}" method="get">
+    <input type="text" id="search" name="q" placeholder="Enter a product name" size="50">
+    <input type="submit" value="Search">
+  </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(function() {
+    $("#search").autocomplete({
+        source: "{{ url_for('autocomplete') }}"
+    });
+});
+</script>
+{% endblock %}

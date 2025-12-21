@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}"{% endblock %}
+
+{% block content %}
+  <h1>Search Results for "{{ query }}"</h1>
+  <a href="{{ url_for('index') }}">New Search</a>
+  <hr>
+  {% if results %}
+    <ul>
+    {% for item in results %}
+      <li>
+        <h2><a href="{{ item.listing_url }}" target="_blank">{{ item.title }}</a></h2>
+        <p><strong>Current Price:</strong> {{ item.price }}</p>
+        {% if item.rrp %}
+          <p><strong>RRP:</strong> £{{ "%.2f"|format(item.rrp|float) }}</p>
+          {% if item.total_cost is not none %}
+            <p><strong>Savings:</strong> £{{ "%.2f"|format(item.rrp|float - item.total_cost) }}</p>
+            <p><small><em>(Bid price to equal RRP: £{{ "%.2f"|format(item.rrp|float / 1.5) }})</em></small></p>
+          {% endif %}
+        {% endif %}
+        {% if item.total_cost is not none %}
+          <p><strong>Estimated Total Cost:</strong> £{{ "%.2f"|format(item.total_cost) }}</p>
+          <p><small><em>(Includes Buyer's Premium of £{{ "%.2f"|format(item.buyer_premium) }} and VAT of £{{ "%.2f"|format(item.vat) }})</em></small></p>
+        {% endif %}
+        <p><img src="{{ item.image_url }}" alt="{{ item.title }}" width="200"></p>
+        <p>{{ item.description }}</p>
+        {% if item.image_labels %}
+          <p><strong>Image Labels:</strong>
+            {% for label in item.image_labels %}
+              {{ label.label }} ({{ "%.2f"|format(label.confidence) }}){% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+        {% endif %}
+      </li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p>No results found.</p>
+  {% endif %}
+{% endblock %}
